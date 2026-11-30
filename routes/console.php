@@ -219,17 +219,16 @@ Artisan::command('cancel-bookings {event_id?}', function () {
     }
 })->purpose('Booking cancellation for unsettled registrations');
 
-Artisan::command('rebook-to-sattelite-partial-bookings {event_id?}', function () {
+/* run `php artisan rebook-to-online-unsettled-bookings 1` */
+Artisan::command('rebook-to-online-unsettled-bookings {event_id?}', function () {
     $eventId = $this->argument('event_id');
 
-    $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('payment_status', PaymentStatus::Unsettled)->where('attending_option', AttendingOption::Physical)->where('rate', 950)->get();
+    $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('payment_status', PaymentStatus::Unsettled)->where('attending_option', AttendingOption::Physical)->where('rate', 900)->get();
 
-    // $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('id', 3015)->get();
+    // $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('id', 4)->get();
 
     foreach ($registrations as $registration) {
-        $registration->bookings()->update([
-            'venue' => 'Local Church'
-        ]);
+        $registration->bookings()->delete();
 
         $registration->update([
             'rate' => 100,
@@ -237,11 +236,11 @@ Artisan::command('rebook-to-sattelite-partial-bookings {event_id?}', function ()
         ]);
 
         $registration->updateActivities($registration, $registration->activities, array(
-            'Tagged to satellite due to unsettled balance'
+            'Tagged to online due to unsettled balance'
         ));
 
         $customFields = $registration->custom_fields;
-        $customFields['venue'] = 'Local Church';
+        $customFields['venue'] = null;
         $registration->custom_fields = $customFields;
         $registration->save();
 
