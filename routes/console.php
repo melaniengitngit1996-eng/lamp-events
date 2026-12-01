@@ -223,7 +223,7 @@ Artisan::command('cancel-bookings {event_id?}', function () {
 Artisan::command('rebook-to-online-unsettled-bookings {event_id?}', function () {
     $eventId = $this->argument('event_id');
 
-    $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('payment_status', PaymentStatus::Unsettled)->where('attending_option', AttendingOption::Physical)->where('rate', 900)->get();
+    $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('payment_status', PaymentStatus::Partial)->where('attending_option', AttendingOption::Physical)->where('rate', 900)->get();
 
     // $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('id', 4)->get();
 
