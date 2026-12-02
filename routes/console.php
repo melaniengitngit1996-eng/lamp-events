@@ -320,7 +320,7 @@ Artisan::command('rebook-to-sattelite-unsettled-bookings {event_id?}', function 
         ]);
 
         $registration->updateActivities($registration, $registration->activities, array(
-            'Tagged to online due to unsettled balance'
+            'Tagged to sattelite due to unsettled balance'
         ));
 
         $customFields = $registration->custom_fields;
