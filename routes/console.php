@@ -265,3 +265,86 @@ Artisan::command('rebook-to-online-unsettled-bookings {event_id?}', function () 
         \Log::info('No expired booking found.');
     }
 });
+
+Artisan::command('rebook-to-sattelite-unsettled-bookings {event_id?}', function () {
+    $eventId = $this->argument('event_id');
+
+    $registrations = Registration::with('bookings')
+        ->whereIn('id', [
+            213,
+            214,
+            360,
+            361,
+            362,
+            426,
+            532,
+            533,
+            553,
+            571,
+            605,
+            606,
+            664,
+            673,
+            676,
+            731,
+            786,
+            812,
+            849,
+            856,
+            951,
+            955,
+            983,
+            984,
+            992,
+            993,
+            1023,
+            1026,
+            1027,
+            1124,
+            1125,
+            1208,
+            1590,
+            1747,
+        ])
+        ->get();
+
+    // $registrations = Registration::with('bookings')->where('event_id', $eventId)->where('id', 4)->get();
+
+    foreach ($registrations as $registration) {
+        $registration->bookings()->delete();
+
+        $registration->update([
+            'rate' => 100,
+            'can_book_rate' => 100,
+            'attending_option' => AttendingOption::Physical
+        ]);
+
+        $registration->updateActivities($registration, $registration->activities, array(
+            'Tagged to online due to unsettled balance'
+        ));
+
+        $customFields = $registration->custom_fields;
+        $customFields['venue'] = 'Local Church';
+        $registration->custom_fields = $customFields;
+        $registration->save();
+
+        $email = $registration->email;
+
+        try {
+            Notification::route('mail', [$registration->email => $registration->fullname])
+                ->notify(new Rebooked($registration));
+
+            $this->comment("{$registration->id} - sent reminder to {$registration->fullname} - {$email}");
+        } catch (\Throwable $e) {
+            $this->comment("{$registration->id} - failed to send reminder to {$registration->fullname} - {$email}");
+        }
+
+        \Log::info('[' . $registration->uuid . '] ' . $registration->fullname . '\'s booking is not yet settled. Date Booked: ' . $registration->booked_date);
+        $this->comment('[' . $registration->uuid . '] ' . $registration->fullname . '\'s booking is not yet settled. Date Booked: ' . $registration->booked_date);
+    }
+
+    if (count($registrations) === 0) {
+        $this->comment('No expired booking found.');
+        \Log::info('No expired booking found.');
+    }
+});
