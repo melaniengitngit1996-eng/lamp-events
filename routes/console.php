@@ -348,3 +348,59 @@ Artisan::command('rebook-to-sattelite-unsettled-bookings {event_id?}', function 
         \Log::info('No expired booking found.');
     }
 });
+
+Artisan::command('visayas-online-to-satellite {event_id?}', function () {
+    $eventId = $this->argument('event_id');
+
+    $registrations = Registration::with(['bookings', 'payments'])
+        ->where('event_id', $eventId)
+        ->whereIn('local_church', ['Hinigaran', 'Bacolod', 'Granada'])
+        ->where('attending_option', AttendingOption::Online)
+        ->get();
+
+    foreach ($registrations as $registration) {
+        $registration->bookings()->delete();
+
+        $registration->update([
+            'attending_option' => AttendingOption::Physical,
+        ]);
+
+        $registration->updateActivities(
+            $registration,
+            $registration->activities,
+            [
+                'Visayas brethren tagging from online to satellite',
+            ]
+        );
+
+        $customFields = $registration->custom_fields;
+        $customFields['venue'] = 'Local Church';
+        $registration->custom_fields = $customFields;
+
+        $balance = (float) $registration->rate;
+        $totalAmountPaid = (float) $registration->payments->sum('amount');
+        $hasPayments = $registration->payments->isNotEmpty();
+
+        $balance -= $totalAmountPaid;
+
+        if ($balance <= 0.0 && $hasPayments) {
+            $registration->payment_status = PaymentStatus::Paid;
+
+            $this->comment(
+                '[' . $registration->uuid . '] ' .
+                    $registration->fullname .
+                    '\'s booking is marked as paid. ' .
+                    $registration->booked_date
+            );
+        }
+
+        $registration->save();
+
+        $this->comment(
+            '[' . $registration->uuid . '] ' .
+                $registration->fullname .
+                '\'s booking is set to satellite. Date Booked: ' .
+                $registration->booked_date
+        );
+    }
+});
