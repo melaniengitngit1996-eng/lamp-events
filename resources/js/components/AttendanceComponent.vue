@@ -37,7 +37,11 @@
                 <template v-for="(item, index) in count">
                   <table class="border text-center w-full" style="width: 100%">
                     <tr class="text-uppercase" :style="`background-color: ${item.ticket_color}; color: white`">
-                      <td class="border px-2 py-1" colspan="4"><b>{{ venue }} - {{ item.event_date }}</b></td>
+                      <td class="border px-2 py-1" colspan="4">
+                        <b style="font-size: 20px;">{{ venue }}</b><br />
+                        <b>{{ item.event_date }}</b>
+
+                      </td>
                     </tr>
                     <tr>
                       <td class="border px-2 py-1"></td>
