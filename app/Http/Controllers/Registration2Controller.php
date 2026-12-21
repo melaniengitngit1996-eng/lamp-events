@@ -27,7 +27,7 @@ class Registration2Controller extends Controller
 {
     public function __construct()
     {
-        $auth_exeptions = ['validation', 'store', 'show', 'update', 'create'];
+        $auth_exeptions = ['validation', 'store', 'show', 'update', 'create', 'new'];
 
         $this->middleware('auth', ['except' => $auth_exeptions]);
     }
@@ -1370,12 +1370,23 @@ class Registration2Controller extends Controller
      *
      * @return blade
      */
-    public function new()
+    public function new(Event $event)
     {
-        return view('registration.create', [
+        $directory = "registration.{$event->template_id}.create";
+        $event = Event::with(['custom_fields', 'venues'])->find($event->id);
+
+        return view($directory, [
+            'event' => $event,
             'slots' => [
-                'member' => Slots::where('registration_type', RegistrationType::Member)->get(),
-                'guest' => Slots::where('registration_type', RegistrationType::Guest)->get()
+                'member' => $event->slots()
+                    ->with('localChurchSlots')
+                    ->where('registration_type', RegistrationType::Member)
+                    ->get(),
+
+                'guest' => $event->slots()
+                    ->with('localChurchSlots')
+                    ->where('registration_type', RegistrationType::Guest)
+                    ->get(),
             ]
         ]);
     }

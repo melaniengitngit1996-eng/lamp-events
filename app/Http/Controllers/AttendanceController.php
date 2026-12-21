@@ -76,15 +76,22 @@ class AttendanceController extends Controller
             $venue = NULL;
         }
 
-        $slots = Slots::where('registration_type', 'Member')->where('id', $event->active_member_slot_id)->get();
+        $slot = Slots::where('registration_type', 'Member')
+            ->where('id', $event->active_member_slot_id)
+            ->first();
+
         $attendance_count = [];
 
-        foreach ($slots as $slot) {
-            $slot = (object) $slot;
+        if ($slot) {
             $count = [];
 
-            $member = Slots::where('event_date', $slot['event_date'])->where('registration_type', 'Member')->first();
-            $guest = Slots::where('event_date', $slot['event_date'])->where('registration_type', 'Guest')->first();
+            $member = Slots::where('id', $event->active_member_slot_id)
+                ->where('registration_type', 'Member')
+                ->first();
+
+            $guest = Slots::where('id', $event->active_guest_slot_id)
+                ->where('registration_type', 'Guest')
+                ->first();
 
             foreach ($local_churches as $local_church) {
                 $array = [];
@@ -93,30 +100,30 @@ class AttendanceController extends Controller
 
                 $array['count'] = array(
                     'member' => array(
-                        'total' => DB::table('bookings')
+                        'total' => $member ? DB::table('bookings')
                             ->where('local_church', $local_church)
                             ->where('slot_id', $member->id)
                             ->where('status', BookingStatus::Confirmed)
                             ->where('venue', $venue)
-                            ->count(),
-                        'attended' => DB::table('attendances')
+                            ->count() : 0,
+                        'attended' => $member ? DB::table('attendances')
                             ->where('local_church', $local_church)
                             ->where('slot_id', $member->id)
                             ->where('venue', $venue)
-                            ->count(),
+                            ->count() : 0,
                     ),
                     'guest' => array(
-                        'total' => DB::table('bookings')
+                        'total' => $guest ? DB::table('bookings')
                             ->where('local_church', $local_church)
                             ->where('slot_id', $guest->id)
                             ->where('status', BookingStatus::Confirmed)
                             ->where('venue', $venue)
-                            ->count(),
-                        'attended' => DB::table('attendances')
+                            ->count() : 0,
+                        'attended' => $guest ? DB::table('attendances')
                             ->where('local_church', $local_church)
                             ->where('slot_id', $guest->id)
                             ->where('venue', $venue)
-                            ->count(),
+                            ->count() : 0,
                     )
                 );
 
@@ -124,7 +131,6 @@ class AttendanceController extends Controller
             }
 
             $slot['count'] = $count;
-
             $slot['event_date'] = date_format($slot['event_date'], 'F d');
 
             array_push($attendance_count, $slot);
@@ -166,9 +172,9 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'This delegate is not registered for ' . $request->allowed . '.'], 500);
         }
 
-        // if (!$request->venue) {
-        //     return response()->json(['error' => 'Attendance link is invalid, please reach out to the administrator.'], 500);
-        // }
+        if (!$request->venue) {
+            return response()->json(['error' => 'Attendance link is invalid, please reach out to the administrator.'], 500);
+        }
 
         if ($booking->venue != $request->venue) {
             return response()->json(['error' => 'This delegate is not registered for ' . $request->venue . '.'], 500);
