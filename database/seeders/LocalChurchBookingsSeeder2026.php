@@ -1,4 +1,3 @@
-
 <?php
 
 namespace Database\Seeders;
@@ -6,12 +5,13 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
-class LocalChurchBookingsSeeder extends Seeder
+class LocalChurchBookingsSeeder2026 extends Seeder
 {
     public function run(): void
     {
         $registrations = DB::table('registrations')
             ->where('custom_fields->venue', 'Local Church')
+            ->where('registration_type', 'Member')
             ->get();
 
         $total = 0;
@@ -52,7 +52,7 @@ class LocalChurchBookingsSeeder extends Seeder
             }
 
             $this->command->line(
-                "Processed Registration ID: {$registration->id} ({$registration->registration_type})"
+                "Processed Registration ID: {$registration->id} | UUID: {$registration->uuid} | Name: {$registration->fullname} ({$registration->registration_type})"
             );
         }
 
