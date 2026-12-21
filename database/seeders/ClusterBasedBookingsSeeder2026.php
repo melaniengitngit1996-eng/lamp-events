@@ -21,7 +21,7 @@ class ClusterBasedBookingsSeeder2026 extends Seeder
         $this->command->info("Found {$registrations->count()} registrations.");
 
         foreach ($registrations as $registration) {
-            $slot_ids = [31, 32, 33, 34];
+            $slot_ids = [27, 28, 29, 30];
 
             $bookings = [];
 
