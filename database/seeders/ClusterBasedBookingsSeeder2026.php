@@ -11,13 +11,13 @@ class ClusterBasedBookingsSeeder2026 extends Seeder
     {
         $registrations = DB::table('registrations')
             ->where('custom_fields->venue', 'Cluster Based Satellite')
-            ->where('registration_type', 'Guest')
+            ->where('registration_type', 'Member')
             ->get();
 
         $total = 0;
-        $guest_count = 0;
+        $member_count = 0;
 
-        $this->command->info('Starting Cluster Based Satellite Guest Bookings Seeder...');
+        $this->command->info('Starting Cluster Based Satellite Member Bookings Seeder...');
         $this->command->info("Found {$registrations->count()} registrations.");
 
         foreach ($registrations as $registration) {
@@ -41,7 +41,7 @@ class ClusterBasedBookingsSeeder2026 extends Seeder
             DB::table('bookings')->insert($bookings);
 
             $total += count($bookings);
-            $guest_count++;
+            $member_count++;
 
             $this->command->line(
                 "Processed Registration ID: {$registration->id} | UUID: {$registration->uuid} | Name: {$registration->fullname} ({$registration->registration_type})"
@@ -54,7 +54,7 @@ class ClusterBasedBookingsSeeder2026 extends Seeder
             ['Description', 'Count'],
             [
                 ['Total Registrations', $registrations->count()],
-                ['Guest Registrations', $guest_count],
+                ['Member Registrations', $member_count],
                 ['Total Bookings Inserted', $total],
             ]
         );
