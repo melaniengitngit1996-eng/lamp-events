@@ -32,7 +32,7 @@
             </div>
           </div>
           <div class="col-md-8">
-            <div class="border-0  card shadow">
+            <div class="border-0  card shadow mb-5">
               <div class="card-body">
                 <template v-for="(item, index) in count">
                   <div class="table-responsive">
@@ -156,7 +156,7 @@
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED DATES - {{
                   retrieved.delegate.attending_option }}</small>
                 <el-tag v-for="(date, index) in retrieved.booked_dates" :key="index" class="mx-2 mb-3">{{ date
-                }}</el-tag>
+                  }}</el-tag>
               </div>
               <div class="col-md-12 mb-3">
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED VENUE TODAY</small>
