@@ -20,10 +20,10 @@
                 <div class="row" style="border-top: 2px dashed #dee2e6;">
                   <div class="col-md-12">
                     <p class="mb-0 text-black-50 text-center mt-2 text-xxs">Or enter your code below</p>
-                    <el-input id="qrcode_value" placeholder="Your code" class="mt-2 eme" @change="submit()"
+                    <el-input id="qrcode_value" placeholder="Your code" class="mt-2 eme" @change="submit(false)"
                       v-model="input" :autofocus="true" :clearable="true">
                       <template style="cursor: pointer" type="primary" plain slot="append"
-                        @click="submit()">Validate</template>
+                        @click="submit(false)">Validate</template>
                     </el-input>
                     <p v-if="error" class="text-danger">{{ error }}</p>
                   </div>
@@ -198,6 +198,7 @@ export default {
       error: null,
       retrieved: null,
       dialogVisible: false,
+      confirmDialogOpen: false, // NEW
       totals: {
         member: {
           total: 0,
@@ -213,7 +214,7 @@ export default {
   watch: {
     input(val) {
       if (val.length >= 9) {
-        this.submit();
+        this.submit(false);
       }
     },
     dialogVisible(val) {
@@ -240,28 +241,74 @@ export default {
     });
   },
   methods: {
-    async submit() {
+    async submit(confirmVenueMismatch = false) {
+
+      // Prevent duplicate API requests or confirmation prompts.
+      if (this.loading || this.confirmDialogOpen) {
+        return;
+      }
+
       this.error = null;
       this.loading = true;
-      this.retrieved = null
+      this.retrieved = null;
 
       if (this.input) {
-        await axios.get(`/attendance/${this.event.id}/${this.input}?allowed=${this.allowed}&venue=${this.venue}`)
+        await axios.get(`/attendance/${this.event.id}/${this.input}`, {
+          params: {
+            allowed: this.allowed,
+            venue: this.venue,
+            confirm_venue_mismatch: confirmVenueMismatch
+          }
+        })
           .then(async (response) => {
-            this.loading = false;
-            this.retrieved = response.data
-            setTimeout(() => document.getElementById('btn-continue').focus(), 500);
 
-          }).catch((error) => {
+            if (response.data.confirmation_required) {
+              this.loading = false;
+              this.confirmDialogOpen = true;
+
+              this.$confirm(response.data.message, 'Warning', {
+                customClass: 'prompt-message',
+                confirmButtonText: 'Yes',
+                cancelButtonText: 'Cancel',
+                type: 'warning'
+              }).then(async () => {
+
+                this.confirmDialogOpen = false;
+
+                await this.submit(true);
+
+              }).catch(() => {
+
+                // Cancel: close prompt without submitting again.
+                this.confirmDialogOpen = false;
+
+              });
+
+              return;
+            }
+
             this.loading = false;
-            this.error = error.response.data.error;
+            this.retrieved = response.data;
+
+            setTimeout(() => {
+              document.getElementById('btn-continue')?.focus();
+            }, 500);
+
+          })
+          .catch((error) => {
+            this.loading = false;
+            this.error = error.response?.data?.error || 'Something went wrong.';
           });
+
+      } else {
+        this.loading = false;
       }
     },
     async attendance() {
       if (!this.retrieved.attended) {
         await axios.post(`/attendance/${this.event.id}`, {
-          details: this.retrieved.delegate
+          details: this.retrieved.delegate,
+          venue: this.venue
         })
           .then(async (response) => {
             this.dialogVisible = true

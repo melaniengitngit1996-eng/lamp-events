@@ -28,7 +28,7 @@ class AttendanceController extends Controller
     {
         $search = json_decode($request->search);
 
-        $attendances = Attendance::with('registration', 'slot')->where('event_id', $event->id);
+        $attendances = Attendance::with('registration', 'slot', 'booking')->where('event_id', $event->id);
 
         if ($search->registration_type) {
             $attendances = $attendances->whereRelation('registration', 'registration_type', '=', $search->registration_type);
@@ -176,8 +176,11 @@ class AttendanceController extends Controller
             return response()->json(['error' => 'Attendance link is invalid, please reach out to the administrator.'], 500);
         }
 
-        if ($booking->venue != $request->venue) {
-            return response()->json(['error' => 'This delegate is not registered for ' . $request->venue . '.'], 500);
+        if ($booking->venue != $request->venue && !$request->boolean('confirm_venue_mismatch')) {
+            return response()->json([
+                'confirmation_required' => true,
+                'message' => "This delegate is booked for {$booking->venue} today. Are you sure you want to proceed? The link is for {$request->venue} only."
+            ]);
         }
 
         if ($registration->payment_status != PaymentStatus::Paid && $registration->payment_status != PaymentStatus::Free) {
@@ -209,12 +212,13 @@ class AttendanceController extends Controller
             [
                 'event_id' => $event->id,
                 'slot_id' => $slot_id,
+                'booking_id' => $booking->id
             ],
             [
                 'registration_type' => $registration->registration_type,
                 'local_church' => $request->details['local_church'],
                 'notes' => AttendanceType::Physical,
-                'venue' => $booking->venue,
+                'venue' => $request->venue,
             ]
         );
     }

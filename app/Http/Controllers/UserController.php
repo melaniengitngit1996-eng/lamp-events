@@ -46,7 +46,8 @@ class UserController extends Controller
         return $visible . $masked . '@' . $domain;
     }
 
-    public function update($id, Request $request) {
+    public function update($id, Request $request)
+    {
         $user = User::find($id);
 
         if ($user) {
@@ -70,7 +71,7 @@ class UserController extends Controller
             $permission_config = config('permissions');
 
             $ids = collect($permission_config)->pluck('id');
-            
+
             $access = [];
 
             foreach ($ids as $id) {
@@ -89,14 +90,15 @@ class UserController extends Controller
         return $user;
     }
 
-    public function store(Request $request) {
+    public function store(Request $request)
+    {
         // -------- Create User --------
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
             'password' => $request->password ? Hash::make($request->password) : null,
         ]);
-    
+
         if ($user) {
             // -------- Event Permissions --------
             $permissions = collect($request->events)->map(function ($eventId) {
@@ -106,24 +108,24 @@ class UserController extends Controller
                     'updated_at' => now(),
                 ];
             })->toArray();
-    
+
             $user->eventPermission()->createMany($permissions);
-    
+
             // ----------- Permissions -----------
             $permission_config = config('permissions');
-    
+
             $ids = collect($permission_config)->pluck('id');
-    
+
             $access = [];
             foreach ($ids as $id) {
                 $access[$id] = in_array($id, $request->permissions ?? []);
             }
-    
+
             $user->permissions()->create($access);
         }
-    
+
         return $user;
-    }    
+    }
 
     /**
      * Delete user

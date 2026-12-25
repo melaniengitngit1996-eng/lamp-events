@@ -17,11 +17,12 @@ use Carbon\Carbon;
 
 class CheckInController extends Controller
 {
-    public function index(Event $event, Request $request) {
+    public function index(Event $event, Request $request)
+    {
         if (!$event->enable_online_checkin) {
             abort(404);
         }
-        
+
         if ($event->is_event_completed) {
             return view('checkin.closed');
         }
@@ -52,23 +53,24 @@ class CheckInController extends Controller
         // Append the timezone offset properly
         $offset = $date->format('P'); // gives +08:00
 
-        if ($isWithinRange) {
-            return view('checkin.index', [
-                'loc' => $request->lo_c == 2 ? 'Onsite' : 'Online',
-                'event' => $event,
-                'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
-                'time' => $date->format("g:i A")
-            ]);
-        } else {
-            return view('checkin.countdown', [
-                'event' => $event,
-                'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
-                'time' => $date->format("g:i A")
-            ]);
-        }
+        // if ($isWithinRange) {
+        return view('checkin.index', [
+            'loc' => $request->lo_c == 2 ? 'Onsite' : 'Online',
+            'event' => $event,
+            'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
+            'time' => $date->format("g:i A")
+        ]);
+        // } else {
+        //     return view('checkin.countdown', [
+        //         'event' => $event,
+        //         'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
+        //         'time' => $date->format("g:i A")
+        //     ]);
+        // }
     }
 
-    public function validation(Event $event, Request $request) {
+    public function validation(Event $event, Request $request)
+    {
         $registration = Registration::with('bookings', 'bookings.slot')
             ->where('uuid', $request->referenceNumber)
             ->where('event_id', $event->id)
@@ -96,7 +98,8 @@ class CheckInController extends Controller
         ];
     }
 
-    public function update(Event $event, $registration_id, Request $request) {
+    public function update(Event $event, $registration_id, Request $request)
+    {
         $registration = Registration::with('bookings', 'bookings.slot')->where('id', $registration_id)->first();
 
         if (!$registration) {
@@ -123,7 +126,8 @@ class CheckInController extends Controller
         return $registration->attendances()->get();
     }
 
-    public function show(Event $event, Request $request) {
+    public function show(Event $event, Request $request)
+    {
         $attendance = Attendance::with('registration', 'slot')->whereIn('id', explode(',', $request->id))->get()->map(function ($item) {
             $item->slot['day'] = $item->slot->event_date->format("d");
             $item->slot['month'] = $item->slot->event_date->format("F");

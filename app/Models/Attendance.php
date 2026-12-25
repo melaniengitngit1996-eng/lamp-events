@@ -12,6 +12,7 @@ class Attendance extends Model
     protected $fillable = [
         'registration_id',
         'slot_id',
+        'booking_id',
         'local_church',
         'event_id',
         'registration_type',
@@ -20,7 +21,7 @@ class Attendance extends Model
     ];
 
     protected $casts = [
-        'created_at' => 'date:M d, Y H:i A',
+        'created_at' => 'datetime',
     ];
 
     /**
@@ -37,5 +38,20 @@ class Attendance extends Model
     public function slot()
     {
         return $this->belongsTo(Slots::class, 'slot_id', 'id');
+    }
+
+    /**
+     * Get the booking.
+     */
+    public function booking()
+    {
+        return $this->belongsTo(Booking::class, 'booking_id', 'id');
+    }
+
+    protected function serializeDate(\DateTimeInterface $date): string
+    {
+        return \Carbon\Carbon::instance($date)
+            ->timezone('Asia/Manila')
+            ->format('M d, Y h:i A');
     }
 }
