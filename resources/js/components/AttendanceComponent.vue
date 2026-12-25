@@ -1,9 +1,9 @@
 <template>
   <div class="container">
     <div class="row justify-content-center">
-      <div v-if="!retrieved" class="col-md-8">
+      <div v-if="!retrieved" class="col-md-11">
         <div class="row">
-          <div class="col-md-5">
+          <div class="col-md-4">
             <div class="border-0 card shadow">
               <div class="card-body">
                 <div class="row justify-content-center">
@@ -31,53 +31,100 @@
               </div>
             </div>
           </div>
-          <div class="col-md-7">
+          <div class="col-md-8">
             <div class="border-0  card shadow">
               <div class="card-body">
                 <template v-for="(item, index) in count">
-                  <table class="border text-center w-full" style="width: 100%">
-                    <tr class="text-uppercase" :style="`background-color: ${item.ticket_color}; color: white`">
-                      <td class="border px-2 py-1" colspan="4">
-                        <b style="font-size: 20px;">{{ venue }}</b><br />
-                        <b>{{ item.event_date }}</b>
+                  <div class="table-responsive">
+                    <table class="attendance-table text-center">
 
-                      </td>
-                    </tr>
-                    <tr>
-                      <td class="border px-2 py-1"></td>
-                      <td class="border px-2 py-1">Member</td>
-                      <td class="border px-2 py-1">Guest</td>
-                      <td class="border px-2 py-1">Total</td>
-                    </tr>
-                    <tr v-for="lc in item.count">
-                      <td class="border px-2 py-1">{{ lc.local_church }}</td>
-                      <td class="border px-2 py-1">{{ lc.count.member.attended }} / {{ lc.count.member.total }}</td>
-                      <td class="border px-2 py-1">{{ lc.count.guest.attended }} / {{ lc.count.guest.total }}</td>
-                      <td class="border px-2 py-1">{{ lc.count.guest.attended + lc.count.member.attended }} / {{
-                        lc.count.guest.total + lc.count.member.total }}</td>
-                    </tr>
-                    <tr>
-                      <td class="border px-2 py-1">Total</td>
-                      <td class="border px-2 py-1">{{ totals.member.attended }} / {{ totals.member.total }}</td>
-                      <td class="border px-2 py-1">{{ totals.guest.attended }} / {{ totals.guest.total }}</td>
-                      <td class="border px-2 py-1">{{ totals.member.attended + totals.guest.attended }} / {{
-                        totals.member.total + totals.guest.total }}</td>
-                    </tr>
+                      <thead>
+                        <tr class="text-uppercase" :style="`background-color: ${item.ticket_color}; color: white`">
+                          <th colspan="6" class="venue-header">
+                            <b>{{ venue }}</b>
+                            <br>
+                            <b>{{ item.event_date }}</b>
+                          </th>
+                        </tr>
 
-                    <tr style="border-top: 2px solid lightgray;">
-                      <td class="border px-2 py-1">Present</td>
-                      <td class="border px-2 py-1">{{ totals.member.attended }}</td>
-                      <td class="border px-2 py-1">{{ totals.guest.attended }}</td>
-                      <td class="border px-2 py-1">{{ totals.guest.attended + totals.member.attended }}</td>
-                    </tr>
-                    <tr>
-                      <td class="border px-2 py-1">Not Yet Present</td>
-                      <td class="border px-2 py-1">{{ totals.member.total - totals.member.attended }}</td>
-                      <td class="border px-2 py-1">{{ totals.guest.total - totals.guest.attended }}</td>
-                      <td class="border px-2 py-1">{{ (totals.guest.total + totals.member.total) -
-                        (totals.guest.attended + totals.member.attended) }}</td>
-                    </tr>
-                  </table>
+                        <tr>
+                          <th>Local Church</th>
+                          <th>Member<br><small>Present / Booked</small></th>
+                          <th>Guest<br><small>Present / Booked</small></th>
+                          <th>Cross-Venue</th>
+                          <th>Total Present</th>
+                          <th>Remaining</th>
+                        </tr>
+                      </thead>
+
+                      <tbody>
+                        <tr v-for="lc in item.count" :key="lc.local_church">
+
+                          <td>{{ lc.local_church }}</td>
+
+                          <td>
+                            {{ lc.count.member.attended }} /
+                            {{ lc.count.member.total }}
+                          </td>
+
+                          <td>
+                            {{ lc.count.guest.attended }} /
+                            {{ lc.count.guest.total }}
+                          </td>
+
+                          <td class="cross-venue">
+                            {{ lc.count.member.cross_venue_attended +
+                              lc.count.guest.cross_venue_attended }}
+                          </td>
+
+                          <td class="present">
+                            {{ lc.count.member.attended +
+                              lc.count.guest.attended +
+                              lc.count.member.cross_venue_attended +
+                              lc.count.guest.cross_venue_attended }}
+                          </td>
+
+                          <td>
+                            {{ Math.max(0, lc.count.member.total - lc.count.member.attended) +
+                              Math.max(0, lc.count.guest.total - lc.count.guest.attended) }}
+                          </td>
+
+                        </tr>
+
+                        <tr class="total-row">
+                          <td>TOTAL</td>
+
+                          <td>
+                            {{ totals.member.attended }} /
+                            {{ totals.member.total }}
+                          </td>
+
+                          <td>
+                            {{ totals.guest.attended }} /
+                            {{ totals.guest.total }}
+                          </td>
+
+                          <td class="cross-venue">
+                            {{ totals.member.cross_venue_attended +
+                              totals.guest.cross_venue_attended }}
+                          </td>
+
+                          <td class="present">
+                            {{ totals.member.attended +
+                              totals.guest.attended +
+                              totals.member.cross_venue_attended +
+                              totals.guest.cross_venue_attended }}
+                          </td>
+
+                          <td>
+                            {{ Math.max(0, totals.member.total - totals.member.attended) +
+                              Math.max(0, totals.guest.total - totals.guest.attended) }}
+                          </td>
+                        </tr>
+                      </tbody>
+
+                    </table>
+                  </div>
                 </template>
               </div>
             </div>
@@ -109,7 +156,7 @@
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED DATES - {{
                   retrieved.delegate.attending_option }}</small>
                 <el-tag v-for="(date, index) in retrieved.booked_dates" :key="index" class="mx-2 mb-3">{{ date
-                  }}</el-tag>
+                }}</el-tag>
               </div>
               <div class="col-md-12 mb-3">
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED VENUE TODAY</small>
@@ -202,11 +249,13 @@ export default {
       totals: {
         member: {
           total: 0,
-          attended: 0
+          attended: 0,
+          cross_venue_attended: 0
         },
         guest: {
           total: 0,
-          attended: 0
+          attended: 0,
+          cross_venue_attended: 0
         }
       }
     }
@@ -234,10 +283,13 @@ export default {
     this.appDate = today;
 
     this.count[0].count.forEach(item => {
-      this.totals.member.attended = parseFloat(this.totals.member.attended) + parseFloat(item.count.member.attended)
-      this.totals.member.total = parseFloat(this.totals.member.total) + parseFloat(item.count.member.total)
-      this.totals.guest.attended = parseFloat(this.totals.guest.attended) + parseFloat(item.count.guest.attended)
-      this.totals.guest.total = parseFloat(this.totals.guest.total) + parseFloat(item.count.guest.total)
+      ['member', 'guest'].forEach(type => {
+        this.totals[type].total += Number(item.count[type].total);
+        this.totals[type].attended += Number(item.count[type].attended);
+        this.totals[type].cross_venue_attended += Number(
+          item.count[type].cross_venue_attended
+        );
+      });
     });
   },
   methods: {
@@ -336,3 +388,56 @@ export default {
   }
 }
 </script>
+
+<style>
+.attendance-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 14px;
+}
+
+.attendance-table th,
+.attendance-table td {
+  border: 1px solid #dee2e6;
+  padding: 10px 5px;
+  vertical-align: middle;
+}
+
+.attendance-table th {
+  background-color: #f8f9fa;
+  font-weight: 600;
+}
+
+.attendance-table .venue-header {
+  background-color: #63369a;
+  color: white;
+  font-size: 20px;
+  padding: 15px;
+}
+
+.attendance-table .venue-header b:last-child {
+  font-size: 16px;
+}
+
+.attendance-table .cross-venue {
+  color: #d69e18;
+  font-weight: 600;
+}
+
+.attendance-table .present {
+  color: #198754;
+  font-weight: 600;
+}
+
+.attendance-table .total-row {
+  font-weight: bold;
+  background-color: #f8f9fa;
+}
+
+@media (max-width: 768px) {
+  .attendance-table {
+    min-width: 650px;
+  }
+}
+</style>

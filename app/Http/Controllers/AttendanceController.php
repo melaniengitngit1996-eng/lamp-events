@@ -94,38 +94,94 @@ class AttendanceController extends Controller
                 ->first();
 
             foreach ($local_churches as $local_church) {
-                $array = [];
+                $getBookedCount = function ($slotId) use ($local_church, $venue) {
+                    $query = DB::table('bookings')
+                        ->where('local_church', $local_church)
+                        ->where('slot_id', $slotId)
+                        ->where('status', BookingStatus::Confirmed);
 
-                $array['local_church'] = $local_church;
+                    if ($venue === null) {
+                        $query->whereNull('venue');
+                    } else {
+                        $query->where('venue', $venue);
+                    }
 
-                $array['count'] = array(
-                    'member' => array(
-                        'total' => $member ? DB::table('bookings')
-                            ->where('local_church', $local_church)
-                            ->where('slot_id', $member->id)
-                            ->where('status', BookingStatus::Confirmed)
-                            ->where('venue', $venue)
-                            ->count() : 0,
-                        'attended' => $member ? DB::table('attendances')
-                            ->where('local_church', $local_church)
-                            ->where('slot_id', $member->id)
-                            ->where('venue', $venue)
-                            ->count() : 0,
-                    ),
-                    'guest' => array(
-                        'total' => $guest ? DB::table('bookings')
-                            ->where('local_church', $local_church)
-                            ->where('slot_id', $guest->id)
-                            ->where('status', BookingStatus::Confirmed)
-                            ->where('venue', $venue)
-                            ->count() : 0,
-                        'attended' => $guest ? DB::table('attendances')
-                            ->where('local_church', $local_church)
-                            ->where('slot_id', $guest->id)
-                            ->where('venue', $venue)
-                            ->count() : 0,
-                    )
-                );
+                    return $query->count();
+                };
+
+                $getAttendanceCount = function ($slotId, $crossVenue = false) use (
+                    $local_church,
+                    $venue,
+                    $event
+                ) {
+                    $query = DB::table('attendances as a')
+                        ->join('bookings as b', 'b.id', '=', 'a.booking_id')
+                        ->where('a.event_id', $event->id)
+                        ->where('a.local_church', $local_church)
+                        ->where('a.slot_id', $slotId)
+                        ->where('b.status', BookingStatus::Confirmed);
+
+                    // Actual attendance venue
+                    if ($venue === null) {
+                        $query->whereNull('a.venue');
+                    } else {
+                        $query->where('a.venue', $venue);
+                    }
+
+                    // Original booking venue
+                    if ($crossVenue) {
+                        $query->where(function ($q) use ($venue) {
+                            if ($venue === null) {
+                                $q->whereNotNull('b.venue');
+                            } else {
+                                $q->whereNull('b.venue')
+                                    ->orWhere('b.venue', '!=', $venue);
+                            }
+                        });
+                    } else {
+                        if ($venue === null) {
+                            $query->whereNull('b.venue');
+                        } else {
+                            $query->where('b.venue', $venue);
+                        }
+                    }
+
+                    return $query->distinct()->count('a.id');
+                };
+
+                $memberAttended = $member
+                    ? $getAttendanceCount($member->id)
+                    : 0;
+
+                $guestAttended = $guest
+                    ? $getAttendanceCount($guest->id)
+                    : 0;
+
+                $memberCrossVenue = $member
+                    ? $getAttendanceCount($member->id, true)
+                    : 0;
+
+                $guestCrossVenue = $guest
+                    ? $getAttendanceCount($guest->id, true)
+                    : 0;
+
+                $array = [
+                    'local_church' => $local_church,
+
+                    'count' => [
+                        'member' => [
+                            'total' => $member ? $getBookedCount($member->id) : 0,
+                            'attended' => $memberAttended,
+                            'cross_venue_attended' => $memberCrossVenue,
+                        ],
+
+                        'guest' => [
+                            'total' => $guest ? $getBookedCount($guest->id) : 0,
+                            'attended' => $guestAttended,
+                            'cross_venue_attended' => $guestCrossVenue,
+                        ],
+                    ],
+                ];
 
                 array_push($count, $array);
             }
