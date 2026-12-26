@@ -24,7 +24,7 @@ class ExportAttendanceResource extends JsonResource
             'local_church' => $this->registration->local_church,
             'cluster_group' => $this->registration->cluster_group,
             'attendance' => $this->notes,
-            'booked_venue' => $this->booking->venue,
+            'booked_venue' => $this->booking?->venue ?? 'Not found',
             'attended_venue' => $this->venue
         ];
     }
