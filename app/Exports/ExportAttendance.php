@@ -29,9 +29,9 @@ class ExportAttendance implements FromCollection, WithHeadings
             'type' => 'attendances',
             'user_id' => Auth::user()->id
         ]);
-        
+
         return ExportAttendanceResource::collection(
-            Attendance::with('registration', 'slot')->where('event_id', $this->event->id)->get()
+            Attendance::with('registration', 'slot', 'booking')->where('event_id', $this->event->id)->get()
         );
     }
 
@@ -46,7 +46,9 @@ class ExportAttendance implements FromCollection, WithHeadings
             'Registration Type',
             'Local Church',
             'Cluster Group',
-            'Attendance'
+            'Attendance',
+            'Booked Venue',
+            'Attended Venue'
         );
     }
 }

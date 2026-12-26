@@ -23,7 +23,9 @@ class ExportAttendanceResource extends JsonResource
             'registration_type' => $this->registration->registration_type,
             'local_church' => $this->registration->local_church,
             'cluster_group' => $this->registration->cluster_group,
-            'attendance' => $this->notes
+            'attendance' => $this->notes,
+            'booked_venue' => $this->booking->venue,
+            'attended_venue' => $this->venue
         ];
     }
 }
