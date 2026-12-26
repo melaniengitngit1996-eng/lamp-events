@@ -116,6 +116,7 @@ class CheckInController extends Controller
             $registration->attendances()->create([
                 'slot_id' => $booking->slot_id,
                 'event_id' => $event->id,
+                'booking_id' => $booking->id,
                 'local_church' => $registration->local_church,
                 'registration_type' => $registration->registration_type,
                 'notes' => $request->loc == 'Online' ? AttendanceType::OnlineCheckIn : AttendanceType::OnsiteCheckIn,
