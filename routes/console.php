@@ -317,6 +317,56 @@ Artisan::command('book-online-attendees {event_id}', function () {
     $this->info("Successfully created {$bookingCount} bookings for {$registrations->count()} registrations.");
 });
 
+/* run `php artisan book-online-attendees 1` */
+Artisan::command('book-online-attendees-guests {event_id}', function () {
+    $eventId = $this->argument('event_id');
+
+    $registrations = Registration::where('attending_option', AttendingOption::Online)
+        ->where('registration_type', RegistrationType::Guest)
+        ->whereNotIn('id', [5, 199, 200, 732, 982, 1588])
+        ->get();
+
+    $slots = [32, 33, 34];
+
+    $bookingCount = 0;
+
+    foreach ($registrations as $registration) {
+        DB::transaction(function () use ($registration, $slots, $eventId, &$bookingCount) {
+
+            // Create new bookings
+            foreach ($slots as $slotId) {
+                $registration->bookings()->create([
+                    'slot_id' => $slotId,
+                    'event_id' => $eventId,
+                    'local_church' => $registration->local_church,
+                    'status' => BookingStatus::Confirmed,
+                    'venue' => AttendingOption::Online,
+                ]);
+
+                $bookingCount++;
+            }
+
+            // Update activity log
+            $registration->updateActivities(
+                $registration,
+                $registration->activities,
+                [
+                    'Added the ability for attendees with online bookings to check in.'
+                ]
+            );
+
+            // Update custom fields
+            $customFields = $registration->custom_fields ?? [];
+            $customFields['venue'] = 'Online';
+
+            $registration->custom_fields = $customFields;
+            $registration->save();
+        });
+    }
+
+    $this->info("Successfully created {$bookingCount} bookings for {$registrations->count()} registrations.");
+});
+
 Artisan::command('rebook-to-sattelite-unsettled-bookings {event_id?}', function () {
     $eventId = $this->argument('event_id');
 
