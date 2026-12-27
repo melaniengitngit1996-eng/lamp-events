@@ -58,7 +58,8 @@ class CheckInController extends Controller
             'loc' => $request->lo_c == 2 ? 'Onsite' : 'Online',
             'event' => $event,
             'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
-            'time' => $date->format("g:i A")
+            'time' => $date->format("g:i A"),
+            'venues' => $event->venues()->get()
         ]);
         // } else {
         //     return view('checkin.countdown', [
@@ -88,9 +89,9 @@ class CheckInController extends Controller
             return response()->json(['error' => 'This delegate is a church worker and is already booked for the entire event days.'], 500);
         }
 
-        if (in_array($registration->attending_option, [AttendingOption::Online])) {
-            return response()->json(['error' => 'Delegate is registered for online.'], 500);
-        }
+        // if (in_array($registration->attending_option, [AttendingOption::Online])) {
+        //     return response()->json(['error' => 'Delegate is registered for online.'], 500);
+        // }
 
         return [
             'delegate' => $registration,
@@ -100,16 +101,29 @@ class CheckInController extends Controller
 
     public function update(Event $event, $registration_id, Request $request)
     {
-        $registration = Registration::with('bookings', 'bookings.slot')->where('id', $registration_id)->first();
+        $request->validate([
+            'booking' => 'required|integer',
+            'venue_attended' => 'required|string',
+        ]);
+
+        $registration = Registration::with('bookings', 'bookings.slot')
+            ->where('id', $registration_id)
+            ->first();
 
         if (!$registration) {
-            return response()->json(['error' => 'Not found. Please check the details and try again.'], 500);
+            return response()->json([
+                'error' => 'Not found. Please check the details and try again.'
+            ], 500);
         }
 
-        $booking = $registration->bookings()->where('id', $request->booking)->first();
+        $booking = $registration->bookings()
+            ->where('id', $request->booking)
+            ->first();
 
         if (!$booking) {
-            return response()->json(['error' => 'Booking not found.'], 500);
+            return response()->json([
+                'error' => 'Booking not found.'
+            ], 500);
         }
 
         if ($booking->attendance_status === AttendanceType::Pending) {
@@ -119,8 +133,10 @@ class CheckInController extends Controller
                 'booking_id' => $booking->id,
                 'local_church' => $registration->local_church,
                 'registration_type' => $registration->registration_type,
-                'notes' => $request->loc == 'Online' ? AttendanceType::OnlineCheckIn : AttendanceType::OnsiteCheckIn,
-                'venue' => $booking->venue
+                'notes' => $request->loc == 'Online'
+                    ? AttendanceType::OnlineCheckIn
+                    : AttendanceType::OnsiteCheckIn,
+                'venue' => $request->venue_attended,
             ]);
         }
 
