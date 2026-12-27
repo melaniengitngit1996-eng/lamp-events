@@ -125,10 +125,6 @@
                             <div class="col-md-12">
                                 <el-form-item class="transform-uppercase rm-margin" label="LAMP ID"
                                     prop="referenceNumber" required :error="fieldErrors">
-                                    <small class="text-black-50 text-sm">
-                                        Members may only check in.
-                                    </small>
-
                                     <el-input :disabled="disabled" v-model="ruleForm.referenceNumber"></el-input>
                                 </el-form-item>
                             </div>

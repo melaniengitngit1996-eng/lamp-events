@@ -77,9 +77,11 @@ class CheckInController extends Controller
             ->where('event_id', $event->id)
             ->where('lastname', $request->lastName)
             ->where('local_church', $request->localChurch)
-            ->where('registration_type', RegistrationType::Member)
             ->withSum('payments', 'amount')
             ->first();
+
+        //             ->where('registration_type', RegistrationType::Member)
+
 
         if (!$registration) {
             return response()->json(['error' => 'Not found. Please check the details and try again.'], 500);
