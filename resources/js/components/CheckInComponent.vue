@@ -172,9 +172,9 @@ export default {
             themeColor: this.event.border_color,
 
             ruleForm: {
-                lastName: 'Lumabas',
-                localChurch: 'Muntinlupa',
-                referenceNumber: 'LAMP01833'
+                lastName: '',
+                localChurch: '',
+                referenceNumber: ''
             },
 
             disabled: false,
