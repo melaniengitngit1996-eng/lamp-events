@@ -61,12 +61,17 @@
                             class="check-in-section">
                             <small class="check-in-label">
                                 <i class="el-icon-info"></i>
-                                Please select the venue where you will attend.
+                                <template v-if="date.venue === 'Calamba Tent'">
+                                    You may select the venue where you intend to attend.
+                                </template>
+                                <template v-else>
+                                    Cross-venue check-in is not allowed. Please attend your originally booked venue.
+                                </template>
                             </small>
 
                             <div class="d-flex align-items-center" style="gap: 8px;">
                                 <el-select v-model="date.venueAttended" placeholder="Select Venue" size="mini"
-                                    style="width: 160px;">
+                                    style="width: 160px;" :disabled="date.venue !== 'Calamba Tent'">
                                     <el-option v-for="(venue, index) in venues" :key="index" :label="venue.venue"
                                         :value="venue.venue"></el-option>
                                 </el-select>
@@ -255,7 +260,13 @@ export default {
                             this.retrieved = {
                                 slots: data.slots,
                                 uuid: data.delegate.uuid,
-                                details: data.delegate,
+                                details: {
+                                    ...data.delegate,
+                                    bookings: data.delegate.bookings.map(booking => ({
+                                        ...booking,
+                                        venueAttended: booking.venue
+                                    }))
+                                },
                                 can_book_days: data.delegate.can_book_days
                             };
                         })
@@ -385,7 +396,7 @@ export default {
     width: fit-content;
     max-width: 100%;
     background: transparent !important;
-    padding: 8px 16px;
+    padding: 8px 0px;
     margin-top: 6px;
 }
 
@@ -415,7 +426,7 @@ export default {
 
 .booking-value {
     color: #303133 !important;
-    font-size: 18px;
+    font-size: 14px;
     font-weight: 600;
     line-height: 1.3;
 }
@@ -426,7 +437,7 @@ export default {
     align-items: center;
     gap: 10px;
     color: #303133;
-    font-size: 16px;
+    font-size: 14px;
     font-weight: 600;
     padding: 4px 0;
 }
@@ -455,12 +466,8 @@ export default {
 
 /* Mobile Adjustments */
 @media (max-width: 576px) {
-    .booking-details {
-        padding: 8px 10px;
-    }
-
     .booking-value {
-        font-size: 16px;
+        font-size: 14px;
     }
 
     .booking-date {
