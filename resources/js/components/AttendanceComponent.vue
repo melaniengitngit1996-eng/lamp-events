@@ -156,7 +156,7 @@
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED DATES - {{
                   retrieved.delegate.attending_option }}</small>
                 <el-tag v-for="(date, index) in retrieved.booked_dates" :key="index" class="mx-2 mb-3">{{ date
-                  }}</el-tag>
+                }}</el-tag>
               </div>
               <div class="col-md-12 mb-3">
                 <small class="text-description d-block mb-2 text-uppercase">BOOKED VENUE TODAY</small>
@@ -410,7 +410,6 @@ export default {
 }
 
 .attendance-table .venue-header {
-  background-color: #63369a;
   color: white;
   font-size: 20px;
   padding: 15px;
