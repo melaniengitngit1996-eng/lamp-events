@@ -39,8 +39,9 @@
                     <table class="attendance-table text-center">
 
                       <thead>
-                        <tr class="text-uppercase" :style="`background-color: ${item.ticket_color}; color: white`">
-                          <th colspan="6" class="venue-header">
+                        <tr class="text-uppercase">
+                          <th colspan="6" class="venue-header"
+                            :style="`background-color: ${item.ticket_color}; color: white`">
                             <b>{{ venue }}</b>
                             <br>
                             <b>{{ item.event_date }}</b>
