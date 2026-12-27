@@ -140,7 +140,7 @@ return [
                 "Canada",
                 "CB (Carmona/Binan)",
                 "LP (Las Pinas)",
-                "LTB (Buraeun)",
+                "LTB (Burauen)",
                 "M1 (Soldiers/Bicutan)",
                 "M2 (Sta. Rosa)",
                 "M5 (Liberty Homes)",
