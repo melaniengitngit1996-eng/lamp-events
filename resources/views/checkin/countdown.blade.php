@@ -48,7 +48,7 @@
 <div class="px-4 text-center">
 <img height="300" width="300" class="mt-5" style="margin-top: 8%;" src="/images/choose.png" />
 <h3 class="font-monospace mt-5 w-auto">Online check-in is still closed.</h3>
-<p>Online check-in for members will open at <u>{{ $time }}</u>. Kindly wait until then. Thank you for your patience.</p>
+<p>Online check-in will open at <u>{{ $time }}</u>. Kindly wait until then. Thank you for your patience.</p>
 
 <div id="countdown"></div>
 </div>
