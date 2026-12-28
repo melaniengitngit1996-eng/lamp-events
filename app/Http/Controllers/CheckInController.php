@@ -53,21 +53,21 @@ class CheckInController extends Controller
         // Append the timezone offset properly
         $offset = $date->format('P'); // gives +08:00
 
-        // if ($isWithinRange) {
-        return view('checkin.index', [
-            'loc' => $request->lo_c == 2 ? 'Onsite' : 'Online',
-            'event' => $event,
-            'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
-            'time' => $date->format("g:i A"),
-            'venues' => $event->venues()->get()
-        ]);
-        // } else {
-        //     return view('checkin.countdown', [
-        //         'event' => $event,
-        //         'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
-        //         'time' => $date->format("g:i A")
-        //     ]);
-        // }
+        if ($isWithinRange) {
+            return view('checkin.index', [
+                'loc' => $request->lo_c == 2 ? 'Onsite' : 'Online',
+                'event' => $event,
+                'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
+                'time' => $date->format("g:i A"),
+                'venues' => $event->venues()->get()
+            ]);
+        } else {
+            return view('checkin.countdown', [
+                'event' => $event,
+                'date_start' => $date->format("F d, Y H:i:s") . " GMT" . $offset,
+                'time' => $date->format("g:i A")
+            ]);
+        }
     }
 
     public function validation(Event $event, Request $request)
